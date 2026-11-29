@@ -1,789 +1,403 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#09070b">
-<title>DOOMED CHANNEL — Anos 90</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0c">
+<title>DOOMED CHANNEL</title>
 <style>
-:root {
-  --bg: #09070b;
-  --panel: #151019;
-  --ink: #f2e9f4;
-  --muted: #a99bad;
-  --pink: #d77ba8;
-  --violet: #9b7bd1;
-  --line: #39283d;
-  --glow: 0 0 24px #d77ba833;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background:
-    radial-gradient(ellipse at 50% -20%, #39213c 0, transparent 55%),
-    linear-gradient(180deg, #0b080e, #08070a 70%);
-  color: var(--ink);
-  font: 15px/1.5 "Segoe UI", Arial, sans-serif;
-  min-height: 100vh;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: .08;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0 3px,
-    #fff 4px
-  );
-  z-index: 5;
-}
-
-header {
-  max-width: 1200px;
-  margin: auto;
-  padding: 28px 24px 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.sigil {
-  width: 48px;
-  height: 48px;
-  border: 1px solid var(--pink);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--pink);
-  font: 26px Georgia;
-  box-shadow: var(--glow);
-}
-
-h1 {
-  font: clamp(20px, 4vw, 30px)/1.05 Georgia, serif;
-  letter-spacing: .13em;
-  margin: 0;
-  text-transform: uppercase;
-}
-
-h1 span {
-  display: block;
-  color: var(--pink);
-  font: 10px/1.8 "Segoe UI", sans-serif;
-  letter-spacing: .38em;
-}
-
-.status {
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  border: 1px solid var(--line);
-  padding: 8px 12px;
-  border-radius: 99px;
-}
-
-main {
-  max-width: 1200px;
-  margin: auto;
-  padding: 8px 24px 48px;
-}
-
-.intro {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 20px;
-  margin: 14px 0 20px;
-}
-
-.eyebrow {
-  color: var(--pink);
-  font-size: 10px;
-  letter-spacing: .3em;
-  text-transform: uppercase;
-}
-
-.intro p {
-  margin: 6px 0 0;
-  color: var(--muted);
-  max-width: 620px;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(260px, .8fr);
-  gap: 18px;
-}
-
-.screen,
-.side,
-.toolbar {
-  background: linear-gradient(145deg, #19121d, #100d14);
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  box-shadow: 0 18px 55px #0008;
-}
-
-.screen {
-  padding: 14px;
-}
-
-.screen-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 3px 12px;
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: .13em;
-  text-transform: uppercase;
-}
-
-.live-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  background: #dc6d8f;
-  border-radius: 50%;
-  margin-right: 7px;
-  box-shadow: 0 0 12px #dc6d8f;
-}
-
-.player-wrap {
-  position: relative;
-  background: #000;
-  border-radius: 9px;
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-}
-
-.player-wrap iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  position: absolute;
-  inset: 0;
-}
-
-.screen-bottom {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-  padding: 13px 3px 2px;
-}
-
-.now {
-  min-width: 0;
-}
-
-.now strong {
-  display: block;
-  font: 18px Georgia, serif;
-}
-
-.now small {
-  color: var(--muted);
-}
-
-.yt {
-  color: var(--pink);
-  font-size: 11px;
-  text-decoration: none;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px 11px;
-  white-space: nowrap;
-}
-
-.yt:hover {
-  background: #2a1b2d;
-}
-
-.side {
-  padding: 18px;
-}
-
-.side h2 {
-  font: 17px Georgia, serif;
-  margin: 0 0 5px;
-}
-
-.side .hint {
-  font-size: 12px;
-  color: var(--muted);
-  margin: 0 0 15px;
-}
-
-.channel-list {
-  display: grid;
-  gap: 8px;
-}
-
-.channel {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  width: 100%;
-  background: #100d14;
-  color: var(--ink);
-  border: 1px solid var(--line);
-  padding: 11px 12px;
-  border-radius: 9px;
-  cursor: pointer;
-  transition: .18s;
-}
-
-.channel:hover {
-  border-color: #9c668b;
-  transform: translateY(-1px);
-}
-
-.channel.active {
-  border-color: var(--pink);
-  background: linear-gradient(90deg, #3b2038, #1b1420);
-  box-shadow: var(--glow);
-}
-
-.channel b {
-  font: 14px Georgia, serif;
-}
-
-.channel small {
-  display: block;
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: .08em;
-}
-
-.num {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #67435f;
-  border-radius: 7px;
-  color: var(--pink);
-  font: 12px Georgia;
-  flex: none;
-}
-
-.toolbar {
-  margin-top: 18px;
-  padding: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.modes {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.mode,
-.action {
-  border: 1px solid var(--line);
-  background: #100d14;
-  color: var(--muted);
-  border-radius: 8px;
-  padding: 9px 13px;
-  cursor: pointer;
-  font: 11px "Segoe UI";
-  letter-spacing: .1em;
-  text-transform: uppercase;
-}
-
-.mode.active,
-.mode:hover,
-.action:hover {
-  color: var(--ink);
-  border-color: var(--violet);
-  background: #251a30;
-}
-
-.actions {
-  display: flex;
-  gap: 8px;
-}
-
-.action {
-  color: var(--pink);
-}
-
-.note {
-  margin: 14px 3px 0;
-  color: #8e8191;
-  font-size: 11px;
-}
-
-.footer {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px 30px;
-  color: #756a79;
-  font-size: 10px;
-  letter-spacing: .08em;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-@media(max-width: 800px) {
-  header {
-    padding: 22px 16px;
+  :root {
+    --bg: #0a0a0c;
+    --tv-body: #2a2a2e;
+    --tv-bezel: #1c1c20;
+    --screen-glow: #c9a0d4;
+    --accent: #d77ba8;
+    --muted: #8a7a92;
   }
 
-  .status {
-    display: none;
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  main {
-    padding: 8px 14px 34px;
+  body {
+    background: radial-gradient(ellipse at center, #1a1220 0%, #0a0a0c 70%);
+    color: #f0e6f2;
+    font-family: system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    padding: 12px;
   }
 
-  .layout {
-    grid-template-columns: 1fr;
+  /* ===== TV PRINCIPAL ===== */
+  .tv-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
   }
 
-  .side {
-    order: 2;
+  .tv {
+    background: linear-gradient(160deg, #333338, #1f1f24);
+    border-radius: 18px 18px 28px 28px;
+    padding: 18px 18px 14px;
+    box-shadow: 
+      0 25px 60px rgba(0,0,0,0.7),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+    position: relative;
   }
 
-  .intro {
+  /* Antenas */
+  .antenna {
+    position: absolute;
+    top: -42px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    height: 50px;
+    pointer-events: none;
+  }
+  .antenna::before,
+  .antenna::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 4px;
+    height: 48px;
+    background: linear-gradient(#888, #555);
+    border-radius: 2px;
+  }
+  .antenna::before {
+    left: 30px;
+    transform: rotate(-28deg);
+  }
+  .antenna::after {
+    right: 30px;
+    transform: rotate(28deg);
+  }
+  .antenna .ball {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: #999;
+    border-radius: 50%;
+    top: -6px;
+  }
+  .antenna .ball.l { left: 18px; }
+  .antenna .ball.r { right: 18px; }
+
+  /* Tela */
+  .screen-container {
+    position: relative;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    box-shadow: 
+      inset 0 0 40px rgba(0,0,0,0.9),
+      0 0 0 3px #111,
+      0 0 30px rgba(200, 140, 220, 0.15);
+  }
+
+  .screen-container.off {
+    background: #050505;
+  }
+
+  .screen-container iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
     display: block;
   }
 
-  .toolbar {
-    align-items: flex-start;
+  /* Efeitos CRT */
+  .crt-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    background: 
+      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+      linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    background-size: 100% 3px, 3px 100%;
+    opacity: 0.6;
   }
 
-  .actions {
-    width: 100%;
+  .crt-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
   }
 
-  .action {
-    flex: 1;
+  /* Power off state */
+  .power-off-msg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #050505;
+    color: #666;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    z-index: 10;
+    transition: opacity 0.4s;
   }
 
-  .screen-bottom {
-    align-items: flex-start;
+  .screen-container:not(.off) .power-off-msg {
+    opacity: 0;
+    pointer-events: none;
   }
 
-  .now strong {
-    font-size: 16px;
+  /* Botões da TV */
+  .tv-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding: 0 6px;
+    gap: 8px;
   }
-}
+
+  .btn-group {
+    display: flex;
+    gap: 6px;
+  }
+
+  .tv-btn {
+    width: 42px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid #3a3a42;
+    background: linear-gradient(180deg, #3a3a42, #25252c);
+    color: #ccc;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 0 #111;
+    transition: all 0.12s;
+    user-select: none;
+  }
+
+  .tv-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 #111;
+  }
+
+  .tv-btn.power {
+    width: 48px;
+    background: linear-gradient(180deg, #4a3038, #2e1c22);
+    border-color: #5a3a42;
+    color: #e8a0b8;
+  }
+
+  .tv-btn.active {
+    color: var(--accent);
+    border-color: #6a4a5a;
+    box-shadow: 0 0 12px rgba(215, 123, 168, 0.3);
+  }
+
+  .brand {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: #666;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* ===== CONTROLES EXTERNOS (modos) ===== */
+  .modes {
+    display: flex;
+    gap: 8px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .mode-btn {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid #3a2a3a;
+    background: #151018;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mode-btn.active {
+    color: #f0e6f2;
+    border-color: var(--accent);
+    background: #2a1a28;
+    box-shadow: 0 0 16px rgba(215, 123, 168, 0.25);
+  }
+
+  /* Info mínima */
+  .info {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .info strong {
+    color: #d0c0d4;
+    font-weight: 500;
+  }
+
+  /* Footer discreto */
+  .footer {
+    margin-top: 28px;
+    font-size: 10px;
+    color: #4a3a4a;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* Responsivo */
+  @media (max-width: 480px) {
+    .tv {
+      padding: 12px 12px 10px;
+    }
+    .tv-btn {
+      width: 38px;
+      height: 32px;
+      font-size: 10px;
+    }
+    .antenna {
+      top: -36px;
+      width: 150px;
+    }
+  }
 </style>
 </head>
-
 <body>
 
-<header>
-  <div class="brand">
-    <div class="sigil">†</div>
-    <h1>
-      DOOMED CHANNEL
-      <span>ANOS 90 · MEMÓRIA EM SINTONIA</span>
-    </h1>
+<div class="tv-wrapper">
+  <div class="antenna">
+    <div class="ball l"></div>
+    <div class="ball r"></div>
   </div>
 
-  <div class="status">◉ TRANSMISSÃO RETRÔ</div>
-</header>
-
-<main>
-
-  <section class="intro">
-    <div>
-      <div class="eyebrow">TELEVISÃO FORA DO TEMPO</div>
-      <p>
-        Uma viagem pela programação, pelos sons e pela estética
-        da televisão brasileira dos anos 90.
-      </p>
-    </div>
-  </section>
-
-  <section class="layout">
-
-    <div class="screen">
-
-      <div class="screen-top">
-        <span>
-          <i class="live-dot"></i>
-          <span id="screenMode">MODO CLÁSSICO</span>
-        </span>
-
-        <span id="channelNumber">CANAL 02</span>
-      </div>
-
-      <div class="player-wrap">
-        <iframe
-          id="player"
-          src="https://www.youtube.com/embed/Q5HOG40gi7k?autoplay=0&rel=0"
-          title="DOOMED CHANNEL"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowfullscreen
-          referrerpolicy="strict-origin-when-cross-origin">
-        </iframe>
-      </div>
-
-      <div class="screen-bottom">
-        <div class="now">
-          <strong id="nowTitle">TV Cultura</strong>
-          <small id="nowSub">Canal 02 · arquivo de referência</small>
-        </div>
-
-        <a
-          class="yt"
-          id="youtubeLink"
-          href="https://www.youtube.com/watch?v=Q5HOG40gi7k"
-          target="_blank"
-          rel="noopener">
-          ABRIR NO YOUTUBE ↗
-        </a>
-      </div>
-
+  <div class="tv">
+    <div class="screen-container off" id="screen">
+      <div class="power-off-msg">Aperte o botão para ligar</div>
+      <iframe id="player" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      <div class="crt-overlay"></div>
+      <div class="crt-vignette"></div>
     </div>
 
-    <aside class="side">
-
-      <h2>Escolha sua emissora</h2>
-      <p class="hint">Sete canais para mudar de década.</p>
-
-      <div class="channel-list">
-
-        <button class="channel active" data-id="culture">
-          <span class="num">02</span>
-          <span>
-            <b>TV Cultura</b>
-            <small>CANAL 02</small>
-          </span>
-        </button>
-
-        <button class="channel" data-id="sbt">
-          <span class="num">04</span>
-          <span>
-            <b>SBT</b>
-            <small>CANAL 04</small>
-          </span>
-        </button>
-
-        <button class="channel" data-id="globo">
-          <span class="num">05</span>
-          <span>
-            <b>TV Globo</b>
-            <small>CANAL 05</small>
-          </span>
-        </button>
-
-        <button class="channel" data-id="record">
-          <span class="num">07</span>
-          <span>
-            <b>TV Record</b>
-            <small>CANAL 07</small>
-          </span>
-        </button>
-
-        <button class="channel" data-id="manchete">
-          <span class="num">09</span>
-          <span>
-            <b>TV Manchete</b>
-            <small>CANAL 09</small>
-          </span>
-        </button>
-
-        <button class="channel" data-id="band">
-          <span class="num">13</span>
-          <span>
-            <b>TV Band</b>
-            <small>CANAL 13</small>
-          </span>
-        </button>
-
-        <button class="channel" data-id="mtv">
-          <span class="num">MTV</span>
-          <span>
-            <b>MTV Brasil</b>
-            <small>CANAL MUSICAL</small>
-          </span>
-        </button>
-
+    <div class="tv-controls">
+      <div class="btn-group">
+        <button class="tv-btn power" id="btnPower" title="Liga/Desliga">⏻</button>
       </div>
-    </aside>
 
-  </section>
+      <div class="brand">DOOMED</div>
 
-  <section class="toolbar">
-
-    <div class="modes">
-      <button class="mode active" data-mode="classic">
-        ✧ Clássico
-      </button>
-
-      <button class="mode" data-mode="live">
-        ◉ Ao vivo
-      </button>
-
-      <button class="mode" data-mode="kids">
-        ☾ Kids
-      </button>
-
-      <button class="mode" data-mode="music">
-        ♫ Música
-      </button>
+      <div class="btn-group">
+        <button class="tv-btn" id="chDown">CH −</button>
+        <button class="tv-btn" id="chUp">CH +</button>
+      </div>
     </div>
+  </div>
+</div>
 
-    <div class="actions">
-      <button class="action" id="random">
-        ⤨ ZAP / ALEATÓRIO
-      </button>
+<div class="modes">
+  <button class="mode-btn active" data-mode="classic">Clássico</button>
+  <button class="mode-btn" data-mode="live">Ao Vivo</button>
+  <button class="mode-btn" data-mode="kids">Kids</button>
+  <button class="mode-btn" data-mode="music">Música</button>
+  <button class="mode-btn" id="zap">ZAP</button>
+</div>
 
-      <button class="action" id="reload">
-        ↻ RECARREGAR
-      </button>
-    </div>
+<div class="info">
+  <strong id="nowName">—</strong>
+  <span id="nowNumber"></span>
+</div>
 
-  </section>
-
-  <p class="note" id="modeNote">
-    Clássico: escolha uma emissora ou use ZAP para sortear entre os sete vídeos.
-  </p>
-
-</main>
-
-<footer class="footer">
-  <span>DOOMED CHANNEL · ANOS 90</span>
-  <span>PROJETO INDEPENDENTE · NÃO OFICIAL</span>
-</footer>
+<div class="footer">DOOMED CHANNEL · ANOS 90</div>
 
 <script>
-
 const stations = {
-
-  culture: {
-    name: "TV Cultura",
-    number: "CANAL 02",
-    id: "Q5HOG40gi7k"
-  },
-
-  sbt: {
-    name: "SBT",
-    number: "CANAL 04",
-    id: "vl-OW41yP7Y"
-  },
-
-  globo: {
-    name: "TV Globo",
-    number: "CANAL 05",
-    id: "IpgT5tbcWJQ"
-  },
-
-  record: {
-    name: "TV Record",
-    number: "CANAL 07",
-    id: "nWUiRmlTSK0"
-  },
-
-  manchete: {
-    name: "TV Manchete",
-    number: "CANAL 09",
-    id: "c2IoLNhQ2p4"
-  },
-
-  band: {
-    name: "TV Band",
-    number: "CANAL 13",
-    id: "fum6LvUfOS4"
-  },
-
-  mtv: {
-    name: "MTV Brasil",
-    number: "MTV",
-    id: "OcPjAEAQN4o"
-  }
-
+  culture:  { name: "TV Cultura",  number: "02", id: "Q5HOG40gi7k" },
+  sbt:      { name: "SBT",         number: "04", id: "vl-OW41yP7Y" },
+  globo:    { name: "TV Globo",    number: "05", id: "IpgT5tbcWJQ" },
+  record:   { name: "TV Record",   number: "07", id: "nWUiRmlTSK0" },
+  manchete: { name: "TV Manchete", number: "09", id: "c2IoLNhQ2p4" },
+  band:     { name: "TV Band",     number: "13", id: "fum6LvUfOS4" },
+  mtv:      { name: "MTV Brasil",  number: "MTV", id: "OcPjAEAQN4o" }
 };
 
-let current = "culture";
+const keys = Object.keys(stations);
+let currentIndex = 0;
+let isOn = false;
 let mode = "classic";
 
-const $ = selector => document.querySelector(selector);
+const screen = document.getElementById("screen");
+const player = document.getElementById("player");
+const nowName = document.getElementById("nowName");
+const nowNumber = document.getElementById("nowNumber");
 
+function tune(index) {
+  currentIndex = (index + keys.length) % keys.length;
+  const key = keys[currentIndex];
+  const ch = stations[key];
 
-// TROCAR DE CANAL
-
-function tune(key) {
-
-  current = key;
-
-  const channel = stations[key];
-
-  const videoURL =
-    `https://www.youtube.com/embed/${channel.id}?autoplay=0&rel=0`;
-
-  $("#player").src = videoURL;
-
-  $("#nowTitle").textContent = channel.name;
-
-  $("#nowSub").textContent =
-    `${channel.number} · vídeo de referência`;
-
-  $("#channelNumber").textContent = channel.number;
-
-  $("#youtubeLink").href =
-    `https://www.youtube.com/watch?v=${channel.id}`;
-
-  document.querySelectorAll(".channel").forEach(button => {
-
-    button.classList.toggle(
-      "active",
-      button.dataset.id === key
-    );
-
-  });
-
-}
-
-
-// MODOS DE PROGRAMAÇÃO
-
-function setMode(next) {
-
-  mode = next;
-
-  document.querySelectorAll(".mode").forEach(button => {
-
-    button.classList.toggle(
-      "active",
-      button.dataset.mode === next
-    );
-
-  });
-
-  const labels = {
-
-    classic: "MODO CLÁSSICO",
-    live: "MODO AO VIVO",
-    kids: "MODO KIDS",
-    music: "MODO MÚSICA"
-
-  };
-
-  $("#screenMode").textContent = labels[next];
-
-  const notes = {
-
-    classic:
-      "Clássico: escolha uma emissora ou use ZAP para sortear entre os sete vídeos encontrados.",
-
-    live:
-      "Ao vivo: cada emissora abre o vídeo associado. A grade histórica por dia e horário ainda precisa ser integrada.",
-
-    kids:
-      "Kids: aguardando a identificação dos vídeos infantis da programação.",
-
-    music:
-      "Música: aguardando a lista de videoclipes e seus respectivos canais."
-
-  };
-
-  $("#modeNote").textContent = notes[next];
-
-}
-
-
-// EVENTOS DOS CANAIS
-
-document.querySelectorAll(".channel").forEach(button => {
-
-  button.addEventListener("click", () => {
-
-    tune(button.dataset.id);
-
-  });
-
-});
-
-
-// EVENTOS DOS MODOS
-
-document.querySelectorAll(".mode").forEach(button => {
-
-  button.addEventListener("click", () => {
-
-    setMode(button.dataset.mode);
-
-  });
-
-});
-
-
-// ZAP ALEATÓRIO
-
-$("#random").addEventListener("click", () => {
-
-  const keys = Object.keys(stations);
-
-  let next = keys[
-    Math.floor(Math.random() * keys.length)
-  ];
-
-  if (keys.length > 1 && next === current) {
-
-    next = keys[
-      (keys.indexOf(next) + 1) % keys.length
-    ];
-
+  if (isOn) {
+    player.src = `https://www.youtube.com/embed/${ch.id}?autoplay=1&rel=0&modestbranding=1`;
   }
 
-  tune(next);
+  nowName.textContent = ch.name;
+  nowNumber.textContent = ` · CANAL ${ch.number}`;
+}
 
-  setMode("classic");
+function togglePower() {
+  isOn = !isOn;
+  screen.classList.toggle("off", !isOn);
 
+  if (isOn) {
+    tune(currentIndex);
+  } else {
+    player.src = "";
+  }
+}
+
+document.getElementById("btnPower").addEventListener("click", togglePower);
+document.getElementById("chUp").addEventListener("click", () => isOn && tune(currentIndex + 1));
+document.getElementById("chDown").addEventListener("click", () => isOn && tune(currentIndex - 1));
+
+document.getElementById("zap").addEventListener("click", () => {
+  if (!isOn) togglePower();
+  const random = Math.floor(Math.random() * keys.length);
+  tune(random);
 });
 
-
-// RECARREGAR VÍDEO
-
-$("#reload").addEventListener("click", () => {
-
-  const player = $("#player");
-
-  const currentURL = player.src;
-
-  player.src = "";
-
-  setTimeout(() => {
-
-    player.src = currentURL;
-
-  }, 100);
-
+document.querySelectorAll(".mode-btn[data-mode]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".mode-btn[data-mode]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    mode = btn.dataset.mode;
+    // Aqui você pode expandir a lógica de modos depois
+  });
 });
 
+// Inicial
+tune(0);
 </script>
-
 </body>
 </html>
