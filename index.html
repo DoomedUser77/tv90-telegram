@@ -2,16 +2,12 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0c1a22">
   <title>DOOMED CHANNEL</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     html, body {
       width: 100%;
@@ -19,165 +15,288 @@
       background: #0c1a22;
       overflow: hidden;
       position: fixed;
+      inset: 0;
       touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .container {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: fixed;
+      inset: 0;
       background: #0c1a22;
-      position: relative;
       overflow: hidden;
     }
 
-    iframe {
-      border: none;
-      background: #0c1a22;
+    /* "Palco": janela recortada que mostra só a TV.
+       Tudo que fica fora dela (barra de links embaixo, bordas) some. */
+    .stage {
       position: absolute;
-      left: 50%;
-      top: 50%;
-      transform-origin: center center;
-    }
-
-    /* Máscara inferior forte */
-    .mask-bottom {
-      position: absolute;
-      bottom: 0;
       left: 0;
-      width: 100%;
+      top: 0;
+      overflow: hidden;
+      transform-origin: 0 0;
       background: #0c1a22;
-      z-index: 50;
-      pointer-events: none;
     }
 
-    /* Dica de fullscreen (aparece só no celular) */
-    .fs-hint {
+    iframe {
       position: absolute;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0,0,0,0.6);
-      color: #ccc;
-      font-size: 11px;
-      padding: 6px 12px;
-      border-radius: 20px;
-      z-index: 60;
-      pointer-events: none;
-      opacity: 0.7;
-      transition: opacity 0.4s;
-      white-space: nowrap;
+      top: 0;
+      border: 0;
+      background: #0c1a22;
     }
 
-    .fs-hint.hide {
-      opacity: 0;
+    /* Placa que cobre o logo "CANAL 90" */
+    .logo-mask {
+      position: absolute;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #8c8f95 0%, #64676d 100%);
+      box-shadow:
+        inset 0 2px 3px rgba(255,255,255,.28),
+        inset 0 -3px 6px rgba(0,0,0,.45),
+        0 2px 5px rgba(0,0,0,.55);
+      color: #000;
+      font-family: Impact, 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+      font-weight: 900;
+      letter-spacing: .05em;
+      white-space: nowrap;
+      user-select: none;
+      -webkit-user-select: none;
+      /* bloqueia clique no logo original que fica por baixo */
+      pointer-events: auto;
     }
+
+    /* Botão de tela cheia (o toque duplo não funciona sobre o iframe) */
+    .fs-btn {
+      position: fixed;
+      z-index: 100;
+      right: 10px;
+      top: 10px;
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(0,0,0,.55);
+      color: #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: .75;
+    }
+    .fs-btn:active { opacity: 1; }
+    .fs-btn svg { width: 22px; height: 22px; }
+    body.pseudo-fs .fs-btn { opacity: .25; }
+
+    /* Modo de calibragem: abra com #debug no final do link */
+    body.debug .logo-mask { opacity: .55; outline: 2px solid red; }
+    body.debug .stage { outline: 2px solid lime; }
   </style>
 </head>
 <body>
   <div class="container" id="container">
-    <iframe 
-      id="tv"
-      src="https://tv90.com.br/" 
-      allow="autoplay; fullscreen; encrypted-media"
-      allowfullscreen
-      webkitallowfullscreen
-      mozallowfullscreen>
-    </iframe>
-
-    <div class="mask-bottom" id="maskBottom"></div>
-    <div class="fs-hint" id="fsHint">Toque duas vezes para tela cheia</div>
+    <div class="stage" id="stage">
+      <iframe
+        id="tv"
+        src="https://tv90.com.br/"
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+        allowfullscreen
+        webkitallowfullscreen
+        mozallowfullscreen></iframe>
+      <div class="logo-mask" id="logoMask">DOOMED CHANNEL</div>
+    </div>
   </div>
 
+  <button class="fs-btn" id="fsBtn" aria-label="Tela cheia">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+    </svg>
+  </button>
+
   <script>
-    const iframe = document.getElementById('tv');
-    const maskBottom = document.getElementById('maskBottom');
-    const fsHint = document.getElementById('fsHint');
+    // ====================== CONFIGURAÇÃO ======================
+    // Tudo aqui pode ser ajustado sem mexer no resto do código.
+    const CFG = {
+      // Tamanho "virtual" do iframe (largura >= 760 evita o layout mobile do site).
+      iw: 800,
+      ih: 860,
+
+      // Recorte: quanto cortar de cada lado e embaixo (barra de links).
+      cropX: 50,             // px cortados à esquerda e à direita
+      cropBottomPct: 0.108,  // % da altura cortada embaixo (esconde a barra vermelha)
+
+      // Placa sobre o logo CANAL 90 (valores relativos ao iframe)
+      logo: {
+        cx: 0.5,    // centro horizontal (0 a 1 da largura do iframe)
+        cy: 0.765,  // centro vertical   (0 a 1 da altura do iframe)
+        w: 0.185,   // largura (fração da altura do iframe)
+        h: 0.058,   // altura  (fração da altura do iframe)
+        dx: 0,      // ajuste fino em px (+ direita)
+        dy: 0       // ajuste fino em px (+ baixo)
+      },
+
+      fillMobile: 1.0,
+      fillDesktop: 0.96,
+      autoFullscreen: true   // tenta tela cheia sozinho no Telegram (Android/iOS)
+    };
+
+    // ====================== ELEMENTOS ======================
     const container = document.getElementById('container');
+    const stage = document.getElementById('stage');
+    const iframe = document.getElementById('tv');
+    const logoMask = document.getElementById('logoMask');
+    const fsBtn = document.getElementById('fsBtn');
 
-    // Inicializa Telegram WebApp se existir
+    if (location.hash.includes('debug') || location.search.includes('debug')) {
+      document.body.classList.add('debug');
+    }
+
+    // ====================== TELEGRAM ======================
     const tg = window.Telegram?.WebApp;
+    const tgAtLeast = (v) => { try { return tg && tg.isVersionAtLeast && tg.isVersionAtLeast(v); } catch(e) { return false; } };
+
     if (tg) {
-      tg.ready();
-      tg.expand(); // Expande o máximo possível
-      try {
-        tg.setHeaderColor('#0c1a22');
-        tg.setBackgroundColor('#0c1a22');
-      } catch(e) {}
+      try { tg.ready(); } catch(e) {}
+      try { tg.expand(); } catch(e) {}
+      try { tg.setHeaderColor('#0c1a22'); tg.setBackgroundColor('#0c1a22'); } catch(e) {}
+      try { if (tgAtLeast('7.7')) tg.disableVerticalSwipes(); } catch(e) {}
+
+      ['viewportChanged', 'safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged'].forEach(ev => {
+        try { tg.onEvent(ev, () => { adjust(); updateBtn(); }); } catch(e) {}
+      });
     }
 
+    function getInsets() {
+      const s = (tg && tg.safeAreaInset) || {};
+      const c = (tg && tg.contentSafeAreaInset) || {};
+      return {
+        top: (s.top || 0) + (c.top || 0),
+        bottom: (s.bottom || 0) + (c.bottom || 0),
+        left: (s.left || 0) + (c.left || 0),
+        right: (s.right || 0) + (c.right || 0)
+      };
+    }
+
+    // ====================== LAYOUT ======================
     function adjust() {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      const isMobile = w < 700;
+      const ins = getInsets();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const w = vw - ins.left - ins.right;
+      const h = vh - ins.top - ins.bottom;
 
-      if (isMobile) {
-        // === CELULAR (foco em 9:16) ===
-        // Queremos a TV o maior possível sem cortar os botões verdes
-        const scale = Math.min(w / 580, h / 490);
-        const finalScale = Math.max(0.78, Math.min(scale, 0.98));
+      const visW = CFG.iw - 2 * CFG.cropX;
+      const visH = Math.round(CFG.ih * (1 - CFG.cropBottomPct));
 
-        iframe.style.width = '620px';
-        iframe.style.height = '510px';
-        iframe.style.transform = `translate(-50%, -52%) scale(${finalScale})`;
+      // iframe grande, deslocado para a esquerda: o palco corta as bordas e a barra de baixo
+      iframe.style.width = CFG.iw + 'px';
+      iframe.style.height = CFG.ih + 'px';
+      iframe.style.left = (-CFG.cropX) + 'px';
 
-        // Máscara bem alta para esconder a barra vermelha com segurança
-        maskBottom.style.height = Math.max(56, h * 0.11) + 'px';
+      stage.style.width = visW + 'px';
+      stage.style.height = visH + 'px';
 
-        fsHint.classList.remove('hide');
-      } else {
-        // === COMPUTADOR ===
-        const scale = Math.min(w / 960, h / 690, 0.96);
+      // placa "DOOMED CHANNEL"
+      const L = CFG.logo;
+      const lw = L.w * CFG.ih;
+      const lh = L.h * CFG.ih;
+      logoMask.style.width = lw + 'px';
+      logoMask.style.height = lh + 'px';
+      logoMask.style.left = (CFG.iw * L.cx + L.dx - CFG.cropX - lw / 2) + 'px';
+      logoMask.style.top = (CFG.ih * L.cy + L.dy - lh / 2) + 'px';
+      logoMask.style.fontSize = (lh * 0.38) + 'px';
 
-        iframe.style.width = '960px';
-        iframe.style.height = '690px';
-        iframe.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      const isMobile = vw < 700;
+      const fill = isMobile ? CFG.fillMobile : CFG.fillDesktop;
+      const s = Math.min(w / visW, h / visH) * fill;
+      const x = ins.left + (w - visW * s) / 2;
+      const y = ins.top + (h - visH * s) / 2;
+      stage.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
 
-        maskBottom.style.height = '54px';
-        fsHint.classList.add('hide');
-      }
+      // botão de tela cheia respeita a área segura
+      fsBtn.style.top = (ins.top + 10) + 'px';
+      fsBtn.style.right = (ins.right + 10) + 'px';
     }
 
-    // ========== FULLSCREEN INTELIGENTE ==========
-    function requestFS() {
-      // 1. Tenta a API nativa do Telegram (melhor no app)
-      if (tg && typeof tg.requestFullscreen === 'function') {
-        try {
-          tg.requestFullscreen();
-          return;
-        } catch(e) {}
-      }
-
-      // 2. Tenta Fullscreen API padrão no container
-      const el = container;
-      if (el.requestFullscreen) {
-        el.requestFullscreen().catch(() => {});
-      } else if (el.webkitRequestFullscreen) {
-        el.webkitRequestFullscreen();
-      } else if (el.mozRequestFullScreen) {
-        el.mozRequestFullScreen();
-      }
+    // ====================== TELA CHEIA ======================
+    function isFS() {
+      return !!(
+        (tg && tg.isFullscreen) ||
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.body.classList.contains('pseudo-fs')
+      );
     }
 
-    // Detecta clique duplo / toque duplo
+    function updateBtn() {
+      fsBtn.style.display = 'flex';
+      fsBtn.setAttribute('aria-pressed', isFS() ? 'true' : 'false');
+    }
+
+    async function enterFS() {
+      // 1) Telegram (Bot API 8.0+): é o único jeito de tela cheia de verdade dentro do app
+      if (tg && tgAtLeast('8.0') && typeof tg.requestFullscreen === 'function') {
+        try { tg.requestFullscreen(); return; } catch(e) {}
+      }
+
+      // 2) Fullscreen API padrão (Android Chrome, desktop, iPad)
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+      if (req) {
+        try { await req.call(el); return; } catch(e) {}
+      }
+
+      // 3) Fallback (iPhone/Safari não suporta): expande o máximo e esconde barras
+      try { tg && tg.expand(); } catch(e) {}
+      document.body.classList.add('pseudo-fs');
+      window.scrollTo(0, 1);
+    }
+
+    async function exitFS() {
+      if (tg && tgAtLeast('8.0') && tg.isFullscreen && typeof tg.exitFullscreen === 'function') {
+        try { tg.exitFullscreen(); return; } catch(e) {}
+      }
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try { await document.exitFullscreen(); } catch(e) {}
+      } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+      document.body.classList.remove('pseudo-fs');
+    }
+
+    function toggleFS() {
+      if (isFS()) exitFS(); else enterFS();
+      setTimeout(() => { adjust(); updateBtn(); }, 150);
+    }
+
+    fsBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFS(); });
+
+    // Toque duplo nas áreas escuras ao redor da TV (sobre o iframe o navegador não repassa o toque)
     let lastTap = 0;
-    container.addEventListener('click', function(e) {
+    container.addEventListener('click', () => {
       const now = Date.now();
-      if (now - lastTap < 320) {
-        requestFS();
-        fsHint.classList.add('hide');
-      }
+      if (now - lastTap < 320) toggleFS();
       lastTap = now;
     });
 
-    // Também esconde a dica depois de alguns segundos
-    setTimeout(() => fsHint.classList.add('hide'), 5000);
+    document.addEventListener('fullscreenchange', () => { adjust(); updateBtn(); });
+    document.addEventListener('webkitfullscreenchange', () => { adjust(); updateBtn(); });
 
-    // Ajustes de tamanho
+    // ====================== INÍCIO ======================
     window.addEventListener('resize', adjust);
-    window.addEventListener('load', adjust);
+    window.addEventListener('orientationchange', () => setTimeout(adjust, 200));
+    window.addEventListener('load', () => {
+      adjust();
+      updateBtn();
+      if (CFG.autoFullscreen && tg && ['android', 'ios'].includes(tg.platform) && tgAtLeast('8.0')) {
+        try { tg.requestFullscreen(); } catch(e) {}
+      }
+    });
+    adjust();
+    updateBtn();
     setTimeout(adjust, 200);
     setTimeout(adjust, 700);
     setTimeout(adjust, 1500);
