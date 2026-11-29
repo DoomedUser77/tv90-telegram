@@ -1,403 +1,98 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0a0a0c">
-<title>DOOMED CHANNEL</title>
-<style>
-  :root {
-    --bg: #0a0a0c;
-    --tv-body: #2a2a2e;
-    --tv-bezel: #1c1c20;
-    --screen-glow: #c9a0d4;
-    --accent: #d77ba8;
-    --muted: #8a7a92;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  body {
-    background: radial-gradient(ellipse at center, #1a1220 0%, #0a0a0c 70%);
-    color: #f0e6f2;
-    font-family: system-ui, -apple-system, sans-serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    overflow-x: hidden;
-    padding: 12px;
-  }
-
-  /* ===== TV PRINCIPAL ===== */
-  .tv-wrapper {
-    position: relative;
-    width: 100%;
-    max-width: 520px;
-    margin: 0 auto;
-  }
-
-  .tv {
-    background: linear-gradient(160deg, #333338, #1f1f24);
-    border-radius: 18px 18px 28px 28px;
-    padding: 18px 18px 14px;
-    box-shadow: 
-      0 25px 60px rgba(0,0,0,0.7),
-      inset 0 1px 0 rgba(255,255,255,0.08);
-    position: relative;
-  }
-
-  /* Antenas */
-  .antenna {
-    position: absolute;
-    top: -42px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 180px;
-    height: 50px;
-    pointer-events: none;
-  }
-  .antenna::before,
-  .antenna::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    width: 4px;
-    height: 48px;
-    background: linear-gradient(#888, #555);
-    border-radius: 2px;
-  }
-  .antenna::before {
-    left: 30px;
-    transform: rotate(-28deg);
-  }
-  .antenna::after {
-    right: 30px;
-    transform: rotate(28deg);
-  }
-  .antenna .ball {
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    background: #999;
-    border-radius: 50%;
-    top: -6px;
-  }
-  .antenna .ball.l { left: 18px; }
-  .antenna .ball.r { right: 18px; }
-
-  /* Tela */
-  .screen-container {
-    position: relative;
-    background: #000;
-    border-radius: 10px;
-    overflow: hidden;
-    aspect-ratio: 4 / 3;
-    box-shadow: 
-      inset 0 0 40px rgba(0,0,0,0.9),
-      0 0 0 3px #111,
-      0 0 30px rgba(200, 140, 220, 0.15);
-  }
-
-  .screen-container.off {
-    background: #050505;
-  }
-
-  .screen-container iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    display: block;
-  }
-
-  /* Efeitos CRT */
-  .crt-overlay {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 5;
-    background: 
-      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
-      linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
-    background-size: 100% 3px, 3px 100%;
-    opacity: 0.6;
-  }
-
-  .crt-vignette {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 6;
-    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
-  }
-
-  /* Power off state */
-  .power-off-msg {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #050505;
-    color: #666;
-    font-size: 13px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    z-index: 10;
-    transition: opacity 0.4s;
-  }
-
-  .screen-container:not(.off) .power-off-msg {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  /* Botões da TV */
-  .tv-controls {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 14px;
-    padding: 0 6px;
-    gap: 8px;
-  }
-
-  .btn-group {
-    display: flex;
-    gap: 6px;
-  }
-
-  .tv-btn {
-    width: 42px;
-    height: 36px;
-    border-radius: 8px;
-    border: 1px solid #3a3a42;
-    background: linear-gradient(180deg, #3a3a42, #25252c);
-    color: #ccc;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 0 #111;
-    transition: all 0.12s;
-    user-select: none;
-  }
-
-  .tv-btn:active {
-    transform: translateY(2px);
-    box-shadow: 0 0 0 #111;
-  }
-
-  .tv-btn.power {
-    width: 48px;
-    background: linear-gradient(180deg, #4a3038, #2e1c22);
-    border-color: #5a3a42;
-    color: #e8a0b8;
-  }
-
-  .tv-btn.active {
-    color: var(--accent);
-    border-color: #6a4a5a;
-    box-shadow: 0 0 12px rgba(215, 123, 168, 0.3);
-  }
-
-  .brand {
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    color: #666;
-    text-transform: uppercase;
-    font-weight: 600;
-  }
-
-  /* ===== CONTROLES EXTERNOS (modos) ===== */
-  .modes {
-    display: flex;
-    gap: 8px;
-    margin-top: 22px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .mode-btn {
-    padding: 8px 14px;
-    border-radius: 20px;
-    border: 1px solid #3a2a3a;
-    background: #151018;
-    color: var(--muted);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .mode-btn.active {
-    color: #f0e6f2;
-    border-color: var(--accent);
-    background: #2a1a28;
-    box-shadow: 0 0 16px rgba(215, 123, 168, 0.25);
-  }
-
-  /* Info mínima */
-  .info {
-    margin-top: 16px;
-    text-align: center;
-    font-size: 12px;
-    color: var(--muted);
-    letter-spacing: 0.06em;
-  }
-
-  .info strong {
-    color: #d0c0d4;
-    font-weight: 500;
-  }
-
-  /* Footer discreto */
-  .footer {
-    margin-top: 28px;
-    font-size: 10px;
-    color: #4a3a4a;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-  }
-
-  /* Responsivo */
-  @media (max-width: 480px) {
-    .tv {
-      padding: 12px 12px 10px;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0c1a22">
+  <title>DOOMED CHANNEL</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
     }
-    .tv-btn {
-      width: 38px;
-      height: 32px;
-      font-size: 10px;
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0c1a22;
+      overflow: hidden;
     }
-    .antenna {
-      top: -36px;
-      width: 150px;
+
+    .container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at center, #122a38 0%, #0c1a22 70%);
+      overflow: hidden;
     }
-  }
-</style>
+
+    .tv-frame {
+      position: relative;
+      width: 100%;
+      max-width: 920px;
+      aspect-ratio: 16 / 11;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    /* Ajuste fino do recorte */
+    iframe {
+      position: absolute;
+      top: -18px;          /* sobe um pouco para esconder melhor */
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1100px;       /* um pouco maior que a tela */
+      height: 720px;
+      border: none;
+      pointer-events: auto;
+    }
+
+    /* Máscara inferior para esconder a barra de menu */
+    .mask-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 52px;        /* altura da barra que você quer esconder */
+      background: #0c1a22;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Em telas menores (Telegram) */
+    @media (max-width: 600px) {
+      .tv-frame {
+        width: 100%;
+        max-width: 100%;
+        aspect-ratio: 4 / 3.1;
+      }
+
+      iframe {
+        width: 680px;
+        height: 520px;
+        top: -12px;
+      }
+
+      .mask-bottom {
+        height: 48px;
+      }
+    }
+  </style>
 </head>
 <body>
-
-<div class="tv-wrapper">
-  <div class="antenna">
-    <div class="ball l"></div>
-    <div class="ball r"></div>
-  </div>
-
-  <div class="tv">
-    <div class="screen-container off" id="screen">
-      <div class="power-off-msg">Aperte o botão para ligar</div>
-      <iframe id="player" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-      <div class="crt-overlay"></div>
-      <div class="crt-vignette"></div>
-    </div>
-
-    <div class="tv-controls">
-      <div class="btn-group">
-        <button class="tv-btn power" id="btnPower" title="Liga/Desliga">⏻</button>
-      </div>
-
-      <div class="brand">DOOMED</div>
-
-      <div class="btn-group">
-        <button class="tv-btn" id="chDown">CH −</button>
-        <button class="tv-btn" id="chUp">CH +</button>
-      </div>
+  <div class="container">
+    <div class="tv-frame">
+      <iframe 
+        src="https://tv90.com.br/" 
+        allow="autoplay; fullscreen; encrypted-media"
+        allowfullscreen
+        loading="eager">
+      </iframe>
+      <div class="mask-bottom"></div>
     </div>
   </div>
-</div>
-
-<div class="modes">
-  <button class="mode-btn active" data-mode="classic">Clássico</button>
-  <button class="mode-btn" data-mode="live">Ao Vivo</button>
-  <button class="mode-btn" data-mode="kids">Kids</button>
-  <button class="mode-btn" data-mode="music">Música</button>
-  <button class="mode-btn" id="zap">ZAP</button>
-</div>
-
-<div class="info">
-  <strong id="nowName">—</strong>
-  <span id="nowNumber"></span>
-</div>
-
-<div class="footer">DOOMED CHANNEL · ANOS 90</div>
-
-<script>
-const stations = {
-  culture:  { name: "TV Cultura",  number: "02", id: "Q5HOG40gi7k" },
-  sbt:      { name: "SBT",         number: "04", id: "vl-OW41yP7Y" },
-  globo:    { name: "TV Globo",    number: "05", id: "IpgT5tbcWJQ" },
-  record:   { name: "TV Record",   number: "07", id: "nWUiRmlTSK0" },
-  manchete: { name: "TV Manchete", number: "09", id: "c2IoLNhQ2p4" },
-  band:     { name: "TV Band",     number: "13", id: "fum6LvUfOS4" },
-  mtv:      { name: "MTV Brasil",  number: "MTV", id: "OcPjAEAQN4o" }
-};
-
-const keys = Object.keys(stations);
-let currentIndex = 0;
-let isOn = false;
-let mode = "classic";
-
-const screen = document.getElementById("screen");
-const player = document.getElementById("player");
-const nowName = document.getElementById("nowName");
-const nowNumber = document.getElementById("nowNumber");
-
-function tune(index) {
-  currentIndex = (index + keys.length) % keys.length;
-  const key = keys[currentIndex];
-  const ch = stations[key];
-
-  if (isOn) {
-    player.src = `https://www.youtube.com/embed/${ch.id}?autoplay=1&rel=0&modestbranding=1`;
-  }
-
-  nowName.textContent = ch.name;
-  nowNumber.textContent = ` · CANAL ${ch.number}`;
-}
-
-function togglePower() {
-  isOn = !isOn;
-  screen.classList.toggle("off", !isOn);
-
-  if (isOn) {
-    tune(currentIndex);
-  } else {
-    player.src = "";
-  }
-}
-
-document.getElementById("btnPower").addEventListener("click", togglePower);
-document.getElementById("chUp").addEventListener("click", () => isOn && tune(currentIndex + 1));
-document.getElementById("chDown").addEventListener("click", () => isOn && tune(currentIndex - 1));
-
-document.getElementById("zap").addEventListener("click", () => {
-  if (!isOn) togglePower();
-  const random = Math.floor(Math.random() * keys.length);
-  tune(random);
-});
-
-document.querySelectorAll(".mode-btn[data-mode]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".mode-btn[data-mode]").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    mode = btn.dataset.mode;
-    // Aqui você pode expandir a lógica de modos depois
-  });
-});
-
-// Inicial
-tune(0);
-</script>
 </body>
 </html>
