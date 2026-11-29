@@ -17,6 +17,7 @@
       height: 100%;
       background: #0c1a22;
       overflow: hidden;
+      position: fixed;
     }
 
     .container {
@@ -25,136 +26,95 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(ellipse at center, #122a38 0%, #0c1a22 70%);
+      background: #0c1a22;
       overflow: hidden;
-      padding: 0;
-    }
-
-    .tv-frame {
       position: relative;
-      width: 100%;
-      height: 100%;
-      max-width: 920px;
-      max-height: 100%;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     iframe {
       border: none;
       background: #0c1a22;
-      /* Tamanho base (desktop) */
-      width: 980px;
-      height: 700px;
-      transform-origin: center center;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
     }
 
-    /* Máscara da barra inferior do site */
+    /* Máscara inferior mais forte */
     .mask-bottom {
       position: absolute;
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 48px;
       background: #0c1a22;
-      z-index: 20;
+      z-index: 30;
       pointer-events: none;
     }
 
-    /* ========== DESKTOP ========== */
-    @media (min-width: 700px) {
-      iframe {
-        width: 980px;
-        height: 700px;
-        transform: scale(0.92);
-      }
-      .mask-bottom {
-        height: 46px;
-      }
-    }
-
-    /* ========== TABLET / TELAS MÉDIAS ========== */
-    @media (max-width: 699px) and (min-width: 480px) {
-      iframe {
-        width: 860px;
-        height: 620px;
-        transform: scale(0.78);
-      }
-      .mask-bottom {
-        height: 42px;
-      }
-    }
-
-    /* ========== CELULAR (Telegram) ========== */
-    @media (max-width: 479px) {
-      .tv-frame {
-        align-items: flex-start;
-        padding-top: 8px;
-      }
-
-      iframe {
-        width: 640px;
-        height: 520px;
-        transform: scale(0.62);
-        transform-origin: top center;
-      }
-
-      .mask-bottom {
-        height: 36px;
-      }
-    }
-
-    /* Ajuste extra para telas muito estreitas */
-    @media (max-width: 360px) {
-      iframe {
-        transform: scale(0.56);
-      }
+    /* Máscara superior (caso apareça algum elemento) */
+    .mask-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 0px;
+      background: #0c1a22;
+      z-index: 30;
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="tv-frame">
-      <iframe 
-        src="https://tv90.com.br/" 
-        allow="autoplay; fullscreen; encrypted-media"
-        allowfullscreen
-        loading="eager">
-      </iframe>
-      <div class="mask-bottom"></div>
-    </div>
+    <iframe 
+      id="tv"
+      src="https://tv90.com.br/" 
+      allow="autoplay; fullscreen; encrypted-media"
+      allowfullscreen>
+    </iframe>
+
+    <div class="mask-top"></div>
+    <div class="mask-bottom" id="maskBottom"></div>
   </div>
 
   <script>
-    // Pequeno ajuste automático de escala conforme a altura disponível
-    function adjustScale() {
-      const iframe = document.querySelector('iframe');
-      const frame = document.querySelector('.tv-frame');
-      if (!iframe || !frame) return;
+    const iframe = document.getElementById('tv');
+    const maskBottom = document.getElementById('maskBottom');
 
-      const availableHeight = frame.clientHeight;
-      const availableWidth = frame.clientWidth;
+    function adjust() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const isMobile = w < 700;
 
-      // Altura ideal da TV original (aprox)
-      const idealHeight = 680;
-      let scale = Math.min(
-        availableWidth / 900,
-        availableHeight / idealHeight
-      );
+      if (isMobile) {
+        // CELULAR - deixa a TV bem grande
+        const scale = Math.min(w / 620, h / 510);
+        const finalScale = Math.max(scale, 0.72); // não deixa ficar pequeno
 
-      // Limites para não ficar muito pequeno ou grande
-      scale = Math.max(0.52, Math.min(scale, 0.95));
+        iframe.style.width = '640px';
+        iframe.style.height = '530px';
+        iframe.style.transform = `translate(-50%, -50%) scale(${finalScale})`;
 
-      iframe.style.transform = `scale(${scale})`;
+        // Máscara maior no celular para garantir que esconde a barra
+        maskBottom.style.height = Math.max(48, h * 0.09) + 'px';
+      } else {
+        // COMPUTADOR
+        const scale = Math.min(w / 980, h / 700, 0.95);
+
+        iframe.style.width = '980px';
+        iframe.style.height = '700px';
+        iframe.style.transform = `translate(-50%, -50%) scale(${scale})`;
+
+        maskBottom.style.height = '52px';
+      }
     }
 
-    window.addEventListener('resize', adjustScale);
-    window.addEventListener('load', adjustScale);
-    // Telegram às vezes demora um pouco para calcular o tamanho
-    setTimeout(adjustScale, 300);
-    setTimeout(adjustScale, 800);
+    // Executa várias vezes porque o Telegram demora para definir o tamanho real
+    window.addEventListener('resize', adjust);
+    window.addEventListener('load', adjust);
+    setTimeout(adjust, 200);
+    setTimeout(adjust, 600);
+    setTimeout(adjust, 1200);
   </script>
 </body>
 </html>
