@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#111014">
+  <title>TV 90 • Telegram</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { color-scheme: dark; --bg:#111014; --panel:#1b1920; --gold:#e8bd70; --muted:#aaa3b0; }
+    * { box-sizing:border-box }
+    body { margin:0; background:radial-gradient(ellipse at top,#29222b 0,#111014 58%); color:#f5f0e8;
+      font:15px system-ui,-apple-system,Segoe UI,sans-serif; min-height:100vh; padding:16px;
+      padding-bottom:max(18px,env(safe-area-inset-bottom)); }
+    .wrap { max-width:900px; margin:0 auto; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:2px 0 16px; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .logo { width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#f1cb84,#9b6431);
+      display:grid;place-items:center;color:#21170e;font-size:23px;box-shadow:0 5px 22px #0008; }
+    h1 { font-size:18px; margin:0; letter-spacing:.08em; }
+    .sub { color:var(--muted);font-size:12px;margin-top:2px }
+    .pill { color:var(--gold);border:1px solid #8e7045;border-radius:99px;padding:6px 10px;font-size:11px;white-space:nowrap; }
+    .screen { background:#080808;border:7px solid #4b4141;border-radius:24px;padding:8px;box-shadow:0 16px 42px #0009,inset 0 0 0 2px #171313; }
+    .screen-inner { position:relative; width:100%; aspect-ratio:16/10; min-height:300px; overflow:hidden; background:#000;border-radius:13px; }
+    iframe { width:100%;height:100%;border:0;background:#000; }
+    .loading { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+      padding:24px;background:linear-gradient(135deg,#17131a,#080808);color:#d9c9ae;pointer-events:none; }
+    .loading small { display:block;color:#9d929d;margin-top:8px;line-height:1.5 }
+    .controls { display:flex;gap:10px;flex-wrap:wrap;margin:14px 0; }
+    button { border:1px solid #5a4b3c;background:linear-gradient(#302a2b,#211d21);color:#f6e8d2;
+      border-radius:12px;padding:12px 15px;font-weight:650;cursor:pointer; }
+    button.primary { background:linear-gradient(135deg,#e7c17d,#ad7943);color:#21170e;border:0; }
+    button:active { transform:scale(.98) }
+    .notice { background:#201d24;border:1px solid #39313e;border-radius:14px;padding:13px 14px;color:#c9c0cb;
+      font-size:12px;line-height:1.55; }
+    .notice strong { color:#f1d39e; }
+    footer { color:#77717b;text-align:center;font-size:11px;margin:14px 0 4px; }
+    @media(max-width:520px){ body{padding:12px} .screen{border-width:5px;padding:5px;border-radius:18px}
+      .screen-inner{aspect-ratio:4/5;min-height:420px} button{flex:1} }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">📺</div>
+      <div><h1>TV 90</h1><div class="sub">Sua televisão das antigas</div></div>
+    </div>
+    <div class="pill">MINI APP</div>
+  </header>
+
+  <main>
+    <div class="screen">
+      <div class="screen-inner">
+        <div class="loading" id="loading">
+          <div>📺<br><strong>Ligando a televisão...</strong>
+            <small>Carregando a programação original da TV 90.</small>
+          </div>
+        </div>
+        <iframe id="tv" src="https://tv90.com.br/tv" title="TV 90"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="primary" id="reload">↻ Reiniciar TV</button>
+      <button id="fullscreen">⛶ Tela cheia</button>
+      <button id="open">Abrir TV 90 aqui</button>
+    </div>
+
+    <div class="notice" id="status">
+      <strong>Como funciona:</strong> os canais e o volume são controlados dentro do player original.
+      Cada pessoa usa sua própria sessão; trocar de canal no seu aparelho não muda o canal dos outros.
+      <br><br>
+      <strong>Compatibilidade:</strong> se a TV não carregar nesta moldura, o site pode estar bloqueando
+      incorporação externa. Nesse caso, o botão “Abrir TV 90 aqui” tenta abrir o site dentro da janela
+      interna do Telegram.
+    </div>
+  </main>
+  <footer>Projeto independente de integração • Conteúdo e marca pertencem aos respectivos titulares</footer>
+</div>
+<script>
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+  const frame = document.getElementById('tv');
+  const loading = document.getElementById('loading');
+  frame.addEventListener('load', () => { loading.style.display = 'none'; });
+  document.getElementById('reload').addEventListener('click', () => {
+    loading.style.display = 'flex'; frame.src = 'https://tv90.com.br/tv?reload=' + Date.now();
+  });
+  document.getElementById('fullscreen').addEventListener('click', async () => {
+    try {
+      if (frame.requestFullscreen) await frame.requestFullscreen();
+      else if (tg?.requestFullscreen) tg.requestFullscreen();
+    } catch(e) { document.getElementById('status').innerHTML =
+      '<strong>Tela cheia indisponível:</strong> use o controle de tela cheia do próprio Telegram.'; }
+  });
+  document.getElementById('open').addEventListener('click', () => {
+    // Navega no mesmo WebView em que a Mini App foi aberta.
+    window.location.href = 'https://tv90.com.br/tv';
+  });
+</script>
+</body>
+</html>
