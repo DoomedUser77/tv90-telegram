@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0c1a22">
   <title>DOOMED CHANNEL</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * {
       margin: 0;
@@ -18,6 +19,7 @@
       background: #0c1a22;
       overflow: hidden;
       position: fixed;
+      touch-action: manipulation;
     }
 
     .container {
@@ -27,8 +29,8 @@
       align-items: center;
       justify-content: center;
       background: #0c1a22;
-      overflow: hidden;
       position: relative;
+      overflow: hidden;
     }
 
     iframe {
@@ -37,49 +39,74 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      transform: translate(-50%, -50%);
+      transform-origin: center center;
     }
 
-    /* Máscara inferior mais forte */
+    /* Máscara inferior forte */
     .mask-bottom {
       position: absolute;
       bottom: 0;
       left: 0;
       width: 100%;
       background: #0c1a22;
-      z-index: 30;
+      z-index: 50;
       pointer-events: none;
     }
 
-    /* Máscara superior (caso apareça algum elemento) */
-    .mask-top {
+    /* Dica de fullscreen (aparece só no celular) */
+    .fs-hint {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 0px;
-      background: #0c1a22;
-      z-index: 30;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.6);
+      color: #ccc;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      z-index: 60;
       pointer-events: none;
+      opacity: 0.7;
+      transition: opacity 0.4s;
+      white-space: nowrap;
+    }
+
+    .fs-hint.hide {
+      opacity: 0;
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="container" id="container">
     <iframe 
       id="tv"
       src="https://tv90.com.br/" 
       allow="autoplay; fullscreen; encrypted-media"
-      allowfullscreen>
+      allowfullscreen
+      webkitallowfullscreen
+      mozallowfullscreen>
     </iframe>
 
-    <div class="mask-top"></div>
     <div class="mask-bottom" id="maskBottom"></div>
+    <div class="fs-hint" id="fsHint">Toque duas vezes para tela cheia</div>
   </div>
 
   <script>
     const iframe = document.getElementById('tv');
     const maskBottom = document.getElementById('maskBottom');
+    const fsHint = document.getElementById('fsHint');
+    const container = document.getElementById('container');
+
+    // Inicializa Telegram WebApp se existir
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand(); // Expande o máximo possível
+      try {
+        tg.setHeaderColor('#0c1a22');
+        tg.setBackgroundColor('#0c1a22');
+      } catch(e) {}
+    }
 
     function adjust() {
       const w = window.innerWidth;
@@ -87,34 +114,73 @@
       const isMobile = w < 700;
 
       if (isMobile) {
-        // CELULAR - deixa a TV bem grande
-        const scale = Math.min(w / 620, h / 510);
-        const finalScale = Math.max(scale, 0.72); // não deixa ficar pequeno
+        // === CELULAR (foco em 9:16) ===
+        // Queremos a TV o maior possível sem cortar os botões verdes
+        const scale = Math.min(w / 580, h / 490);
+        const finalScale = Math.max(0.78, Math.min(scale, 0.98));
 
-        iframe.style.width = '640px';
-        iframe.style.height = '530px';
-        iframe.style.transform = `translate(-50%, -50%) scale(${finalScale})`;
+        iframe.style.width = '620px';
+        iframe.style.height = '510px';
+        iframe.style.transform = `translate(-50%, -52%) scale(${finalScale})`;
 
-        // Máscara maior no celular para garantir que esconde a barra
-        maskBottom.style.height = Math.max(48, h * 0.09) + 'px';
+        // Máscara bem alta para esconder a barra vermelha com segurança
+        maskBottom.style.height = Math.max(56, h * 0.11) + 'px';
+
+        fsHint.classList.remove('hide');
       } else {
-        // COMPUTADOR
-        const scale = Math.min(w / 980, h / 700, 0.95);
+        // === COMPUTADOR ===
+        const scale = Math.min(w / 960, h / 690, 0.96);
 
-        iframe.style.width = '980px';
-        iframe.style.height = '700px';
+        iframe.style.width = '960px';
+        iframe.style.height = '690px';
         iframe.style.transform = `translate(-50%, -50%) scale(${scale})`;
 
-        maskBottom.style.height = '52px';
+        maskBottom.style.height = '54px';
+        fsHint.classList.add('hide');
       }
     }
 
-    // Executa várias vezes porque o Telegram demora para definir o tamanho real
+    // ========== FULLSCREEN INTELIGENTE ==========
+    function requestFS() {
+      // 1. Tenta a API nativa do Telegram (melhor no app)
+      if (tg && typeof tg.requestFullscreen === 'function') {
+        try {
+          tg.requestFullscreen();
+          return;
+        } catch(e) {}
+      }
+
+      // 2. Tenta Fullscreen API padrão no container
+      const el = container;
+      if (el.requestFullscreen) {
+        el.requestFullscreen().catch(() => {});
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      } else if (el.mozRequestFullScreen) {
+        el.mozRequestFullScreen();
+      }
+    }
+
+    // Detecta clique duplo / toque duplo
+    let lastTap = 0;
+    container.addEventListener('click', function(e) {
+      const now = Date.now();
+      if (now - lastTap < 320) {
+        requestFS();
+        fsHint.classList.add('hide');
+      }
+      lastTap = now;
+    });
+
+    // Também esconde a dica depois de alguns segundos
+    setTimeout(() => fsHint.classList.add('hide'), 5000);
+
+    // Ajustes de tamanho
     window.addEventListener('resize', adjust);
     window.addEventListener('load', adjust);
     setTimeout(adjust, 200);
-    setTimeout(adjust, 600);
-    setTimeout(adjust, 1200);
+    setTimeout(adjust, 700);
+    setTimeout(adjust, 1500);
   </script>
 </body>
 </html>
